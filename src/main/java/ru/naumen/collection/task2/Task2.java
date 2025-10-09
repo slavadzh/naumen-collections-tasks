@@ -33,15 +33,16 @@ public class Task2
 
     /**
      * Возвращает дубликаты пользователей, которые есть в обеих коллекциях
+     *
+     * Создание HashSet O(n) - добавление всех элементов collA
+     * HashSet обеспечивает O(1) для contains(). Гарантия при правильном реализованном hashcode User
+     *
+     *  проходимся по collA и добавляем в итоговый лист: операция add() O(1)
+     *  Общая сложность O(n + m), где n - размер collA, m - размер collB
+     *
+     *  Если не использовать сет, а лист то сложность была бы O(n * m), так так сложность contains() будет O(n)
      */
 
-    // Создание HashSet O(n) - добавление всех элементов collA
-    // HashSet обеспечивает O(1) для contains(). Гарантия при правильном реализованном hashcode User
-
-    // проходися по collA и добавляем в итоговый лист: операция add() O(1)
-    // Общая сложность O(n + m), где n - размер collA, m - размер collB
-
-    // Если не использовать сет, а лист то сложность была бы O(n * m), так так сложность contains() будет O(n)
     public static List<User> findDuplicates(Collection<User> collA, Collection<User> collB) {
         var duplicates = new ArrayList<User>();
         var setA = new HashSet<>(collA);
