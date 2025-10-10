@@ -2,7 +2,6 @@ package ru.naumen.collection.task3;
 
 import java.nio.file.Path;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * <p>Написать консольное приложение, которое принимает на вход произвольный текстовый файл в формате txt.
@@ -16,52 +15,65 @@ import java.util.stream.Collectors;
  */
 public class WarAndPeace
 {
-    // HashMap:
-    // Отлично подходит для анализа частоты элемента
-    // Операции put() и get() имеют сложность O(1)
-    // В худшем случае при коллизиях сложность может деградировать до O(n)
-    // Для строк коллизии редки из-за хеш-функции стринга
 
-    //Stream API:
-    //sorted - O(m log m) - где m кол-во уникальных слов в hashmap
-    // limit(10) - O(1)
-    // collect - O(k) в нашем случае k=10
-
-    // Общая сложность алгоритма: O(n + m log m)
-    // где n - общее количество слов, m - количество уникальных слов
-
-    private static final Map<String, Integer> map = new HashMap<>();
+    private static final Map<String, Integer> map = new LinkedHashMap<>();
 
     private static final Path WAR_AND_PEACE_FILE_PATH = Path.of("src/main/resources",
             "Лев_Толстой_Война_и_мир_Том_1,_2,_3,_4_(UTF-8).txt");
 
+    /*
+        Используем LinkedHashMap , потому что по нему быстрее итерироваться, чем по обычному HashMap
+        merge O(1), поэтому для всей последовательность O(n)
+        Используем две очереди с приоритетом для top и last слов
+        Пробегаемся по ключам мапы O(n)
+        Cортировка очередей O(mlogm) где m=10 потому что это размер очереди это примерно равно O(1)
+
+        Создаем LinkedList, чтобы правильно вывести последовательность из очереди O(10)
+        И выводим результат O(10)
+
+        Общая сложность: O(n)
+    */
     public static void main(String[] args) {
         new WordParser(WAR_AND_PEACE_FILE_PATH)
                 .forEachWord(word -> {
-                    if (map.containsKey(word)) {
-                        map.put(word, map.get(word) + 1);
-                    }
-                    else {
-                        map.put(word, 1);
-                    }
+                    map.merge(word, 1, Integer::sum);
                 });
-        printWords("TOP");
-        printWords("LAST");
-    }
 
-    private static void printWords(String type) {
-        System.out.println(type + " 10 наиболее используемых слов:");
-        List<Map.Entry<String, Integer>> wordList = map.entrySet()
-                .stream()
-                .sorted(type.equals("TOP")
-                        ? Map.Entry.<String, Integer>comparingByValue().reversed()
-                        : Map.Entry.comparingByValue())
-                .limit(10)
-                .collect(Collectors.toList());
+        PriorityQueue<Map.Entry<String, Integer>> top10 = new PriorityQueue<>(11, Comparator.comparing(Map.Entry::getValue));
 
+        PriorityQueue<Map.Entry<String, Integer>> last10 = new PriorityQueue<>(11,
+                Comparator.comparingInt(Map.Entry<String, Integer>::getValue).reversed());
 
-        for (int i = 0; i < wordList.size(); i++) {
-            System.out.println(wordList.get(i).getKey() + " - " + wordList.get(i).getValue() + " раз(а)");
+        for (Map.Entry<String, Integer> entry : map.entrySet()) {
+            top10.offer(entry);
+            if(top10.size() > 10) {
+                top10.poll();
+            }
+
+            last10.offer(entry);
+            if(last10.size() > 10) {
+                last10.poll();
+            }
         }
+
+        List<Map.Entry<String, Integer>> top10Result = new LinkedList<>();
+        while(!top10.isEmpty()) {
+            top10Result.addFirst(top10.poll());
+        }
+        List<Map.Entry<String, Integer>> last10Result = new LinkedList<>();
+        while(!last10.isEmpty()) {
+            last10Result.addFirst(last10.poll());
+        }
+
+        System.out.println("TOP 10 наиболее используемых слов:");
+
+        top10Result.forEach(top ->
+                System.out.println(top.getKey() + " - " + top.getValue() + " раз(а)"));
+
+        System.out.println("LAST 10 наименее используемых:");
+
+        last10Result.forEach(last ->
+                System.out.println(last.getKey() + " - " + last.getValue() +  " раз(а)"));
+
     }
 }
