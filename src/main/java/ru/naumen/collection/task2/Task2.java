@@ -1,7 +1,6 @@
 package ru.naumen.collection.task2;
 
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 /**
  * Дано:
@@ -34,9 +33,26 @@ public class Task2
 
     /**
      * Возвращает дубликаты пользователей, которые есть в обеих коллекциях
+     *
+     * Создание HashSet O(n) - добавление всех элементов collA
+     * HashSet обеспечивает O(1) для contains(). Гарантия при правильном реализованном hashcode User
+     *
+     *  проходимся по collA и добавляем в итоговый лист: операция add() O(1)
+     *  Общая сложность O(n + m), где n - размер collA, m - размер collB
+     *
+     *  Если не использовать сет, а лист то сложность была бы O(n * m), так так сложность contains() будет O(n)
      */
+
     public static List<User> findDuplicates(Collection<User> collA, Collection<User> collB) {
-        // TODO реализовать метод
-        return null;
+        var duplicates = new ArrayList<User>();
+        var setA = new HashSet<>(collA);
+
+        for (var user : collB) {
+            if (setA.contains(user)) {
+                duplicates.add(user);
+            }
+        }
+
+        return duplicates;
     }
 }
